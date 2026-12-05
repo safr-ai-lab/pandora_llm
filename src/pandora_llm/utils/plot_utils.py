@@ -282,7 +282,7 @@ def plot_ROC(train_statistics, val_statistics, plot_title, keep_first=None, ci=T
         data = torch.cat((ground_truth[:,None],predictions[:,None]),dim=1)
         bootstrap_result = bootstrap((data,), auc_statistic, confidence_level=0.95, n_resamples=num_bootstraps, batch=1, method='percentile',axis=0)
         auc_se = bootstrap_result.standard_error[0]
-        tpr_se = [bootstrap_result.standard_error[np.max(np.argwhere(fpr_range<=fpr_val))] for fpr_val in fprs]
+        tpr_se = [bootstrap_result.standard_error[1+np.max(np.argwhere(fpr_range<=fpr_val))] for fpr_val in fprs]
 
     # Plot
     plt.figure(figsize=(7,7),dpi=300)
@@ -391,7 +391,7 @@ def plot_ROC_plotly(train_statistics, val_statistics, plot_title, keep_first=Non
         data = torch.cat((ground_truth[:,None],predictions[:,None]),dim=1)
         bootstrap_result = bootstrap((data,), auc_statistic, confidence_level=0.95, n_resamples=num_bootstraps, batch=1, method='percentile',axis=0)
         auc_se = bootstrap_result.standard_error[0]
-        tpr_se = [bootstrap_result.standard_error[np.max(np.argwhere(fpr_range<=fpr_val))] for fpr_val in fprs]
+        tpr_se = [bootstrap_result.standard_error[1+np.max(np.argwhere(fpr_range<=fpr_val))] for fpr_val in fprs]
 
     # Plot
     fig = go.Figure()
@@ -544,7 +544,7 @@ def plot_ROC_multiple(train_statistics_list, val_statistics_list, plot_title, la
         if ci:
             plt.fill_between(fpr_range,bootstrap_result.confidence_interval.low[1:],bootstrap_result.confidence_interval.high[1:],alpha=0.1,color=colors[i])
             auc_se_map[label] = bootstrap_result.standard_error[0]
-            tpr_se_map[label] = [bootstrap_result.standard_error[np.max(np.argwhere(fpr_range<=fpr_val))] for fpr_val in fprs]        
+            tpr_se_map[label] = [bootstrap_result.standard_error[1+np.max(np.argwhere(fpr_range<=fpr_val))] for fpr_val in fprs]        
         roc_auc_map[label] = roc_auc
         tpr_at_fprs_map[label] = [tpr[np.max(np.argwhere(fpr<=fpr_val))] for fpr_val in fprs]
 
@@ -671,7 +671,7 @@ def plot_ROC_multiple_plotly(train_statistics_list, val_statistics_list, plot_ti
                 fillcolor=f'rgba({int(colors[i][1:3], 16)}, {int(colors[i][3:5], 16)}, {int(colors[i][5:], 16)}, 0.1)'
             ))
             auc_se_map[label] = bootstrap_result.standard_error[0]
-            tpr_se_map[label] = [bootstrap_result.standard_error[np.max(np.argwhere(fpr_range<=fpr_val))] for fpr_val in fprs]        
+            tpr_se_map[label] = [bootstrap_result.standard_error[1+np.max(np.argwhere(fpr_range<=fpr_val))] for fpr_val in fprs]        
         roc_auc_map[label] = roc_auc
         tpr_at_fprs_map[label] = [tpr[np.max(np.argwhere(fpr<=fpr_val))] for fpr_val in fprs]
     fig.update_layout(
@@ -1384,7 +1384,7 @@ def plot_ROC_single(ground_truth, predictions, plot_title, keep_first=None, ci=T
         data = torch.cat((ground_truth[:,None],predictions[:,None]),dim=1)
         bootstrap_result = bootstrap((data,), auc_statistic, confidence_level=0.95, n_resamples=num_bootstraps, batch=1, method='percentile',axis=0)
         auc_se = bootstrap_result.standard_error[0]
-        tpr_se = [bootstrap_result.standard_error[np.max(np.argwhere(fpr_range<=fpr_val))] for fpr_val in fprs]
+        tpr_se = [bootstrap_result.standard_error[1+np.max(np.argwhere(fpr_range<=fpr_val))] for fpr_val in fprs]
 
     # Plot
     plt.figure(figsize=(7,7),dpi=300)
@@ -1480,7 +1480,7 @@ def plot_ROC_single_plotly(ground_truth, predictions, plot_title, keep_first=Non
         data = torch.cat((ground_truth[:,None],predictions[:,None]),dim=1)
         bootstrap_result = bootstrap((data,), auc_statistic, confidence_level=0.95, n_resamples=num_bootstraps, batch=1, method='percentile',axis=0)
         auc_se = bootstrap_result.standard_error[0]
-        tpr_se = [bootstrap_result.standard_error[np.max(np.argwhere(fpr_range<=fpr_val))] for fpr_val in fprs]
+        tpr_se = [bootstrap_result.standard_error[1+np.max(np.argwhere(fpr_range<=fpr_val))] for fpr_val in fprs]
 
         # Plot
         fig = go.Figure(data=go.Scatter(
