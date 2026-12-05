@@ -1163,7 +1163,7 @@ def plot_precision_recall(ground_truth,predictions,plot_title,ci=True,num_bootst
     average_precision = average_precision_score(ground_truth, predictions)
     if recalls is None:
         recalls = [0.01,0.05,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9]
-    precision_at_recalls = [precision[np.max(np.argwhere(recall<=recall_val))] for recall_val in recalls]
+    precision_at_recalls = [precision[np.max(np.argwhere(recall>=recall_val))] for recall_val in recalls]
 
     if ci:
         recall_range = np.linspace(0, 1, n_points)
@@ -1172,13 +1172,13 @@ def plot_precision_recall(ground_truth,predictions,plot_title,ci=True,num_bootst
             predictions = data[1,0,:].T
             precision, recall, _ = precision_recall_curve(ground_truth, predictions)
             average_precision = average_precision_score(ground_truth, predictions)
-            precision_range = np.interp(recall_range,recall,precision)
+            precision_range = np.interp(recall_range,recall[::-1],precision[::-1])
             return np.array([[average_precision]+precision_range.tolist()]).T
         
         data = torch.cat((ground_truth[:,None],predictions[:,None]),dim=1)
         bootstrap_result = bootstrap((data,), precision_recall_statistic, confidence_level=0.95, n_resamples=num_bootstraps, batch=1, method='percentile',axis=0)
         average_precision_se = bootstrap_result.standard_error[0]
-        precision_se = [bootstrap_result.standard_error[np.max(np.argwhere(recall<=recall_val))] for recall_val in recalls]
+        precision_se = [bootstrap_result.standard_error[1+np.min(np.argwhere(recall_range>=recall_val))] for recall_val in recalls]
     
     plt.figure(dpi=300)        
     if not log_scale:
@@ -1254,7 +1254,7 @@ def plot_precision_recall_plotly(ground_truth,predictions,plot_title,ci=True,num
     average_precision = average_precision_score(ground_truth, predictions)
     if recalls is None:
         recalls = [0.01,0.05,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9]
-    precision_at_recalls = [precision[np.max(np.argwhere(recall<=recall_val))] for recall_val in recalls]
+    precision_at_recalls = [precision[np.max(np.argwhere(recall>=recall_val))] for recall_val in recalls]
 
     if ci:
         recall_range = np.linspace(0, 1, n_points)
@@ -1263,13 +1263,13 @@ def plot_precision_recall_plotly(ground_truth,predictions,plot_title,ci=True,num
             predictions = data[1,0,:].T
             precision, recall, _ = precision_recall_curve(ground_truth, predictions)
             average_precision = average_precision_score(ground_truth, predictions)
-            precision_range = np.interp(recall_range,recall,precision)
+            precision_range = np.interp(recall_range,recall[::-1],precision[::-1])
             return np.array([[average_precision]+precision_range.tolist()]).T
         
         data = torch.cat((ground_truth[:,None],predictions[:,None]),dim=1)
         bootstrap_result = bootstrap((data,), precision_recall_statistic, confidence_level=0.95, n_resamples=num_bootstraps, batch=1, method='percentile',axis=0)
         average_precision_se = bootstrap_result.standard_error[0]
-        precision_se = [bootstrap_result.standard_error[np.max(np.argwhere(recall<=recall_val))] for recall_val in recalls]
+        precision_se = [bootstrap_result.standard_error[1+np.min(np.argwhere(recall_range>=recall_val))] for recall_val in recalls]
     
 
     fig = go.Figure(data=go.Scatter(
